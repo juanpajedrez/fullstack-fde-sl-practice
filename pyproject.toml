@@ -11,6 +11,8 @@ dependencies = [
     # --- notebooks / data ---
     "jupyter",
     "ipykernel",
+    "pandas",
+    "numpy",
     # FastAPI, http and httpx
     "fastapi[standard]",
     "python-dotenv"
