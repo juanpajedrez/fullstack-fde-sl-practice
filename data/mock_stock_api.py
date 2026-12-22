@@ -10,6 +10,10 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
+# # Added code to load_dotenv
+# from dotenv import load_dotenv
+# load_dotenv()
+
 STOCK = json.loads((Path(__file__).parent / "stock_fixture.json").read_text())
 FAIL = float(os.environ.get("MOCK_FAILURE_RATE", "0.1"))
 LAT = int(os.environ.get("MOCK_LATENCY_MS", "150"))

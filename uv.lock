@@ -705,6 +705,7 @@ dependencies = [
     { name = "fastapi", extra = ["standard"] },
     { name = "ipykernel" },
     { name = "jupyter" },
+    { name = "python-dotenv" },
 ]
 
 [package.metadata]
@@ -712,6 +713,7 @@ requires-dist = [
     { name = "fastapi", extras = ["standard"] },
     { name = "ipykernel" },
     { name = "jupyter" },
+    { name = "python-dotenv" },
 ]
 
 [[package]]
