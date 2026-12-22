@@ -7,7 +7,13 @@ authors = [
     { name = "juanpajedrez", email = "jptriana.martinez@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    # --- notebooks / data ---
+    "jupyter",
+    "ipykernel",
+    # FastAPI, http and httpx
+    "fastapi[standard]"
+]
 
 [project.scripts]
 fullstack-fde-sl-practice = "fullstack_fde_sl_practice:main"
