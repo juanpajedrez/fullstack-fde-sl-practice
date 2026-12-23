@@ -1,0 +1,130 @@
+prompt_1 : "Hi Claude! I need you to create a FastAPI service that can do the following, with separated services as well:
+
+1. Validates the draft.
+2. Retrieves contract or list pricing.
+3. Applies proposed discounts.
+4. Checks stock availability.
+5. Calculates the effective discount.
+6. Determines the required approval path.
+7. Assigns the appropriate human approvers.
+8. Waits for their decisions.
+9. Records every decision in the audit log.
+10. Marks the quote as approved or rejected.
+
+There is an image inside docs/ called flow_diagram_general.png where it contains the general flow.
+Additionally, the final reference output is called output_ref.txt.
+
+I need to create a FastAPI service that have these:
+GET/quotes
+GET/quotes/{id}
+POST/quotes/{id}/approve - Make sure this requires user authentication based on the approvers.csv ID and assigned in the draft
+POST/quotes/{id}/reject - Same as above.
+
+Create notebooks in jupyter that explains how it is gonna work inside the notebooks folder.
+
+Example drafts inputs data:
+ "drafts": [
+  {
+   "draft_id": "DQ-24101",
+   "rfq_id": "RFQ-1009",
+   "customer_id": "C1002",
+   "created_at": "2026-10-12T08:05:00-05:00",
+   "prepared_by": "S01",
+   "proposed_discount_pct": 8,
+   "lines": [
+    {
+     "line": 1,
+     "part_number": "RL104165",
+     "description": "Deep groove ball bearing 6205-2RS, rubber sealed both sides",
+     "quantity": 30,
+     "unit": "EA",
+     "extraction_confidence": 0.97
+    },
+    {
+     "line": 2,
+     "part_number": "RL134671",
+     "description": "Classic V-belt A48 (4L50), 1/2 in top width",
+     "quantity": 8,
+     "unit": "EA",
+     "extraction_confidence": 0.97
+    }
+  }
+]
+
+All of the routing roles are sinde the approval_rules.md. I need you to also create a configuration file in YAML that helps to setup the follwoing:
+ implement the approval policy as configurable rules: specialist sign-off only under the threshold, route to the right regional manager or VP above it, and fall back to a backup approver when the approver is out. Low-confidence lines from the extraction team always go to a specialist first.
+ Kinda like something like this:
+
+approval:
+  specialist_threshold: 15
+
+  manager_threshold: 25
+
+  regional_managers:
+    west: U001
+    east: U002
+
+  backups:
+    U001: U003
+    U002: U004
+
+  vp:
+    id: U005
+
+Feel free to think what will be the appropaite decition tree rules, routes, and everything. And creste the code in src.
+
+At the end I need these deliverables:
+### Deliverable 1: `outputs/routing_results.json`
+
+Your service writes this file when it processes the sample drafts. It's a list with one object per draft, all 10 in the order of `draft_quotes.json`:
+
+```json
+[
+  {
+    "draft_id": "DQ-00000",
+    "status": "approver_required",
+    "net_total": 1234.56,
+    "effective_discount_pct": 17.5,
+    "approver_id": "U00",
+    "specialist_review_flags": [
+      {"line": 2, "reason": "extraction confidence 0.70"},
+      {"line": null, "reason": "stock unavailable after retries"}
+    ],
+    "duplicate_of": null
+  }
+]
+```
+
+- `status`: `specialist_only` (no approver needed after the specialist), `approver_required`, or `duplicate`.
+- `net_total`: USD, 2 decimals.
+- `effective_discount_pct`: a percentage, 2 decimals (17.5 means 17.5%).
+- `approver_id`: who approves after the specialist, with any backup already applied.
+- `specialist_review_flags`: a list of `{line, reason}`; `line` is `null` for the whole quote, `reason` is your own wording. Include low-confidence lines and stale or unavailable stock or pricing data. Use `[]` when there are none.
+- `duplicate_of`: the `draft_id` of the original draft.
+
+Use `null` when a value doesn't apply.
+
+### Deliverable 2: Tests
+
+Tests for your approval rules: at least one per approval tier, the backup approver, and a duplicate. Use any language or test framework. The command that runs them goes under **How to Run** in your README.
+
+### Deliverable 3: `README.md`
+
+Use **exactly** these headings, in this order:
+
+```markdown
+# Ridgeline Quote Approvals
+## Repository
+## How to Run
+## Approach
+## Reliability
+## Production
+```
+
+- **Repository:** the link to your public GitHub repository.
+- **How to Run:** the commands that start the service, process the sample drafts, and run the tests.
+- **Approach:** how pricing, stock checks and routing work, where the approval rules live, what you stubbed, and the one decision that matters most.
+- **Reliability:** stock API retries, stale or unavailable data, duplicates, and roles.
+- **Production:** your diagram as a Mermaid code block, and a few short bullets for each Part 4 point.
+Let's begin!
+"

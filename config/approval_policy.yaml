@@ -1,0 +1,53 @@
+# Ridgeline approval policy as configuration. Source: data/approval_rules.md.
+# Change a number or an ID here and restart; no code change is needed.
+# The file is validated on load: unknown keys, unknown IDs and uncovered regions stop startup.
+
+approval:
+  # Effective discount (%) up to and including this needs only the quote specialist.
+  specialist_threshold: 15
+  # Above specialist_threshold, up to and including this: regional manager. Above this: VP.
+  manager_threshold: 25
+  # A net total (USD) at or above this needs at least the regional manager.
+  net_total_threshold: 25000
+
+  regional_managers:
+    West: U01
+    Central: U02
+    East: U03
+
+  vp:
+    id: U05
+
+  # Who covers when someone is out of office (dates come from approvers.csv).
+  # An entry here wins over backup_approver_id in approvers.csv; IDs not listed
+  # here (such as the specialists) use approvers.csv.
+  backups:
+    U01: U04
+    U02: U04
+    U03: U04
+    U04: U05
+
+# What the specialist must look at before a quote moves on.
+review:
+  min_extraction_confidence: 0.85
+  stock_max_age_hours: 24
+  export_max_age_hours: 36
+
+duplicates:
+  window_hours: 24
+
+stock_api:
+  base_url: http://localhost:8080   # the STOCK_API_URL environment variable overrides this
+  timeout_seconds: 3
+  max_attempts: 4
+  backoff_seconds: 0.5              # doubles per retry; a longer retry_after_seconds wins
+  max_backoff_seconds: 4
+  # After all attempts fail, make one attempt per draft for this long, so that
+  # an outage doesn't hold up a whole batch.
+  cooldown_seconds: 60
+
+clock:
+  timezone: America/Chicago
+  # The policy says to process the sample drafts as of this moment.
+  # Set to null to use the real time.
+  fixed_now: "2026-10-12T09:30:00-05:00"

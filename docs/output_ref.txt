@@ -1,0 +1,25 @@
+```json
+[
+  {
+    "draft_id": "DQ-00000",
+    "status": "approver_required",
+    "net_total": 1234.56,
+    "effective_discount_pct": 17.5,
+    "approver_id": "U00",
+    "specialist_review_flags": [
+      {"line": 2, "reason": "extraction confidence 0.70"},
+      {"line": null, "reason": "stock unavailable after retries"}
+    ],
+    "duplicate_of": null
+  }
+]
+```
+
+- `status`: `specialist_only` (no approver needed after the specialist), `approver_required`, or `duplicate`.
+- `net_total`: USD, 2 decimals.
+- `effective_discount_pct`: a percentage, 2 decimals (17.5 means 17.5%).
+- `approver_id`: who approves after the specialist, with any backup already applied.
+- `specialist_review_flags`: a list of `{line, reason}`; `line` is `null` for the whole quote, `reason` is your own wording. Include low-confidence lines and stale or unavailable stock or pricing data. Use `[]` when there are none.
+- `duplicate_of`: the `draft_id` of the original draft.
+
+Use `null` when a value doesn't apply.
